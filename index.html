@@ -19,13 +19,14 @@
   th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
   th.fajr,td.fajr{background:var(--fajr)}
   input[type=checkbox]{width:22px;height:22px;accent-color:var(--pri)}
-  input[type=text],input[type=password],input[type=tel]{padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:1rem;width:100%}
+  select,input[type=text],input[type=password],input[type=tel]{padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:1rem;width:100%}
   .row{display:flex;gap:8px;flex-wrap:wrap}
   .row>*{flex:1;min-width:120px}
   button{padding:10px 14px;border:0;border-radius:8px;background:var(--pri);color:#fff;font-size:1rem;cursor:pointer}
   #msg{min-height:1.2em;font-size:.9rem;margin:6px 0;color:var(--mut)}
   #msg.err{color:#d33}
   .me{font-weight:700;color:var(--pri)}
+  .role{display:block;font-size:.72rem;color:var(--mut);font-weight:400}
   .empty{color:var(--mut);padding:12px;text-align:center}
 </style>
 </head>
@@ -48,6 +49,13 @@
     <strong>নতুন নাম যোগ করুন</strong>
     <div class="row" style="margin-top:8px">
       <input type="text" id="newName" placeholder="আপনার নাম" maxlength="40">
+      <select id="newRole">
+        <option value="">Role বেছে নিন</option>
+        <option value="student">ছাত্র (Student)</option>
+        <option value="teacher">শিক্ষক (Teacher)</option>
+        <option value="staff">স্টাফ (Staff)</option>
+        <option value="staff child">স্টাফের সন্তান (Staff child)</option>
+      </select>
       <input type="tel" id="newPin" placeholder="৪ সংখ্যার PIN" maxlength="4" inputmode="numeric">
       <button id="addBtn">যোগ করুন</button>
     </div>
@@ -92,6 +100,9 @@ async function post(body){
   finally{ busy = false; }
 }
 
+const LABEL = {fajr:'ফজর',zuhr:'যোহর',asr:'আসর',maghrib:'মাগরিব',isha:'এশা'};
+const ROLE_BN = {'student':'ছাত্র','teacher':'শিক্ষক','staff':'স্টাফ','staff child':'স্টাফের সন্তান'};
+
 function render(){
   $('date').textContent = 'আজকের তারিখ: ' + state.date;
   const me = store.get('myName');
@@ -99,40 +110,49 @@ function render(){
   if(!state.names.length){
     tb.innerHTML = '<tr><td colspan="6" class="empty">এখনো কেউ নাম যোগ করেনি</td></tr>'; return;
   }
-  state.names.forEach(name=>{
+  state.names.forEach(n=>{
+    const name = n.name;
     const tr = document.createElement('tr');
     const td0 = document.createElement('td');
     td0.textContent = name; if(name===me) td0.className='me';
+    const sub = document.createElement('span'); sub.className='role'; sub.textContent = ROLE_BN[n.role]||n.role;
+    td0.appendChild(sub);
     tr.appendChild(td0);
     const done = state.done[name]||[];
     PRAYERS.forEach(p=>{
       const td = document.createElement('td'); if(p==='fajr') td.className='fajr';
       const cb = document.createElement('input'); cb.type='checkbox';
-      cb.checked = done.indexOf(p)!==-1; cb.disabled = cb.checked;
-      cb.onchange = () => mark(name,p,cb);
+      cb.checked = done.indexOf(p)!==-1;
+      cb.onchange = () => toggle(name,p,cb);
       td.appendChild(cb); tr.appendChild(td);
     });
     tb.appendChild(tr);
   });
 }
 
-async function mark(name,prayer,cb){
+async function toggle(name,prayer,cb){
+  const want = cb.checked;           // true = দিতে চাইছে, false = তুলে নিতে চাইছে
+  const q = want
+    ? name+' — আজকের '+LABEL[prayer]+' এর attendance দিতে চান?'
+    : name+' — আজকের '+LABEL[prayer]+' এর attendance তুলে নিতে চান?';
+  if(!confirm(q)){ cb.checked = !want; return; }
   let pin = store.get('pin:'+name);
   if(!pin){
     pin = prompt(name+' এর PIN দিন (৪ সংখ্যা)');
-    if(!pin){ cb.checked=false; return; }
+    if(!pin){ cb.checked = !want; return; }
   }
-  const ok = await post({action:'mark',name,pin,prayers:[prayer]});
-  if(ok){ store.set('pin:'+name,pin); store.set('myName',name); render(); }
-  else { cb.checked=false; localStorage.removeItem('pin:'+name); }
+  const ok = await post({action: want?'mark':'unmark', name, pin, prayer});
+  if(ok){ store.set('pin:'+name,pin); store.set('myName',name); }
+  else { cb.checked = !want; try{localStorage.removeItem('pin:'+name)}catch(e){} render(); }
 }
 
 $('addBtn').onclick = async () => {
-  const name = $('newName').value.trim(), pin = $('newPin').value.trim();
+  const name = $('newName').value.trim(), pin = $('newPin').value.trim(), role = $('newRole').value;
   if(!name) return msg('নাম লিখুন', true);
+  if(!role) return msg('Role বেছে নিন', true);
   if(!/^\d{4}$/.test(pin)) return msg('PIN ৪ সংখ্যার হতে হবে', true);
-  const ok = await post({action:'addName',name,pin});
-  if(ok){ store.set('myName',name); store.set('pin:'+name,pin); $('newName').value=''; $('newPin').value=''; render(); }
+  const ok = await post({action:'addName',name,pin,role});
+  if(ok){ store.set('myName',name); store.set('pin:'+name,pin); $('newName').value=''; $('newPin').value=''; $('newRole').value=''; render(); }
 };
 
 if(API_URL.indexOf('PASTE_')===0) msg('আগে index.html এ API_URL বসান (README দেখুন)', true);
