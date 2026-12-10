@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>নামাজ Attendance</title>
+<style>
+  :root{--bg:#f4f7f5;--card:#fff;--text:#1d2b25;--mut:#6b7a73;--pri:#1f7a55;--fajr:#fff4d6;--line:#e1e8e4}
+  @media (prefers-color-scheme:dark){:root{--bg:#121816;--card:#1b2420;--text:#e6efe9;--mut:#8fa19a;--pri:#3fb583;--fajr:#3a331a;--line:#2a3630}}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--text)}
+  .wrap{max-width:760px;margin:0 auto;padding:16px}
+  h1{font-size:1.3rem;margin:8px 0 2px}
+  .date{color:var(--mut);font-size:.9rem;margin-bottom:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+  .tablewrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:420px}
+  th,td{padding:10px 6px;text-align:center;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+  th.fajr,td.fajr{background:var(--fajr)}
+  input[type=checkbox]{width:22px;height:22px;accent-color:var(--pri)}
+  input[type=text],input[type=password],input[type=tel]{padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:1rem;width:100%}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row>*{flex:1;min-width:120px}
+  button{padding:10px 14px;border:0;border-radius:8px;background:var(--pri);color:#fff;font-size:1rem;cursor:pointer}
+  #msg{min-height:1.2em;font-size:.9rem;margin:6px 0;color:var(--mut)}
+  #msg.err{color:#d33}
+  .me{font-weight:700;color:var(--pri)}
+  .empty{color:var(--mut);padding:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🕌 নামাজ Attendance</h1>
+  <div class="date" id="date">লোড হচ্ছে...</div>
+
+  <div class="card">
+    <div id="msg"></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>নাম</th><th class="fajr">ফজর</th><th>যোহর</th><th>আসর</th><th>মাগরিব</th><th>এশা</th></tr></thead>
+        <tbody id="list"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <strong>নতুন নাম যোগ করুন</strong>
+    <div class="row" style="margin-top:8px">
+      <input type="text" id="newName" placeholder="আপনার নাম" maxlength="40">
+      <input type="tel" id="newPin" placeholder="৪ সংখ্যার PIN" maxlength="4" inputmode="numeric">
+      <button id="addBtn">যোগ করুন</button>
+    </div>
+    <div style="color:var(--mut);font-size:.85rem;margin-top:6px">PIN মনে রাখবেন। এটা দিয়েই শুধু আপনি আপনার attendance দিতে পারবেন। নিজের আসল কোনো password দেবেন না।</div>
+  </div>
+</div>
+
+<script>
+// ===== এখানে আপনার Apps Script Web App URL বসান =====
+const API_URL = "https://script.google.com/macros/s/AKfycbxubzJjcmslqJilAEYEgXPVL-hHPew6D9bjKPkGms5T10KCuGvPQLA3KGCd_PXJ7KvNLQ/exec";
+// ======================================================
+
+const PRAYERS = ['fajr','zuhr','asr','maghrib','isha'];
+const $ = id => document.getElementById(id);
+let state = {names:[], done:{}, date:''};
+let busy = false;
+
+const store = {
+  get(k){ try{return localStorage.getItem(k)}catch(e){return null} },
+  set(k,v){ try{localStorage.setItem(k,v)}catch(e){} }
+};
+const msg = (t,err) => { $('msg').textContent = t||''; $('msg').className = err?'err':''; };
+
+async function load(){
+  try{
+    const r = await fetch(API_URL);
+    state = await r.json();
+    render();
+    msg('');
+  }catch(e){ msg('ডাটা লোড করা যায়নি, আবার চেষ্টা করুন', true); }
+}
+
+async function post(body){
+  if(busy) return;
+  busy = true; msg('অপেক্ষা করুন...');
+  try{
+    const r = await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+    const j = await r.json();
+    if(!j.ok){ msg(j.error||'কিছু ভুল হয়েছে', true); return false; }
+    state = j; render(); msg('✔ সম্পন্ন'); return true;
+  }catch(e){ msg('নেটওয়ার্ক সমস্যা', true); return false; }
+  finally{ busy = false; }
+}
+
+function render(){
+  $('date').textContent = 'আজকের তারিখ: ' + state.date;
+  const me = store.get('myName');
+  const tb = $('list'); tb.innerHTML = '';
+  if(!state.names.length){
+    tb.innerHTML = '<tr><td colspan="6" class="empty">এখনো কেউ নাম যোগ করেনি</td></tr>'; return;
+  }
+  state.names.forEach(name=>{
+    const tr = document.createElement('tr');
+    const td0 = document.createElement('td');
+    td0.textContent = name; if(name===me) td0.className='me';
+    tr.appendChild(td0);
+    const done = state.done[name]||[];
+    PRAYERS.forEach(p=>{
+      const td = document.createElement('td'); if(p==='fajr') td.className='fajr';
+      const cb = document.createElement('input'); cb.type='checkbox';
+      cb.checked = done.indexOf(p)!==-1; cb.disabled = cb.checked;
+      cb.onchange = () => mark(name,p,cb);
+      td.appendChild(cb); tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
+
+async function mark(name,prayer,cb){
+  let pin = store.get('pin:'+name);
+  if(!pin){
+    pin = prompt(name+' এর PIN দিন (৪ সংখ্যা)');
+    if(!pin){ cb.checked=false; return; }
+  }
+  const ok = await post({action:'mark',name,pin,prayers:[prayer]});
+  if(ok){ store.set('pin:'+name,pin); store.set('myName',name); render(); }
+  else { cb.checked=false; localStorage.removeItem('pin:'+name); }
+}
+
+$('addBtn').onclick = async () => {
+  const name = $('newName').value.trim(), pin = $('newPin').value.trim();
+  if(!name) return msg('নাম লিখুন', true);
+  if(!/^\d{4}$/.test(pin)) return msg('PIN ৪ সংখ্যার হতে হবে', true);
+  const ok = await post({action:'addName',name,pin});
+  if(ok){ store.set('myName',name); store.set('pin:'+name,pin); $('newName').value=''; $('newPin').value=''; render(); }
+};
+
+if(API_URL.indexOf('PASTE_')===0) msg('আগে index.html এ API_URL বসান (README দেখুন)', true);
+else { load(); setInterval(load, 60000); }
+</script>
+</body>
+</html>
