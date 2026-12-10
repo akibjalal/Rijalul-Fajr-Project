@@ -403,7 +403,7 @@ function render(){
   const me = store.get('myName');
   const q = $('q').value.trim().toLowerCase();
   const list = $('list'); list.innerHTML = '';
-  const names = state.names.filter(n => n.name.toLowerCase().indexOf(q)!==-1);
+  const names = state.names.filter(n => n.name && n.name.toLowerCase().indexOf(q)!==-1);
   $('count').textContent = state.names.length ? bn(state.names.length)+' জন' : '';
   if(!names.length){
     list.innerHTML = '<div class="empty">'+(state.names.length?'কোনো নাম পাওয়া যায়নি':'এখনো কেউ নাম যোগ করেনি। নিচ থেকে প্রথম নামটি যোগ করুন')+'</div>';
@@ -414,7 +414,7 @@ function render(){
     const card = document.createElement('div'); card.className = 'person'; card.style.animationDelay = Math.min(i,8)*40+'ms';
 
     const top = document.createElement('div'); top.className='ptop';
-    const av = document.createElement('div'); av.className='avatar'; av.textContent = Array.from(n.name)[0].toUpperCase();
+    const av = document.createElement('div'); av.className='avatar'; av.textContent = (Array.from(n.name)[0] || '?').toUpperCase();
     const g = GRADS[hashIdx(n.name)]; av.style.background = 'linear-gradient(145deg,'+g[0]+','+g[1]+')';
     const info = document.createElement('div');
     const nm = document.createElement('div'); nm.className='pname'+(n.name===me?' me':''); nm.textContent = n.name;
