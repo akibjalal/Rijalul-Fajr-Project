@@ -1,9 +1,11 @@
 <!DOCTYPE html>
+<!-- নামাজ Attendance • Developed by AJ • Powered by BUP Islamic Society -->
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b3d32">
+<meta name="author" content="AJ">
 <title>নামাজ Attendance</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,7 +56,9 @@
     background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
     border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     box-shadow:0 10px 30px rgba(0,0,0,.18)}
+  .w-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .w-l{font-size:.76rem;color:var(--goldL);letter-spacing:.6px}
+  .mz{font-size:.7rem;color:var(--goldL);padding:2px 11px;border-radius:99px;border:1px solid rgba(230,201,122,.5);background:rgba(230,201,122,.12);white-space:nowrap}
   .w-n{font-size:1.9rem;font-weight:700;line-height:1.15;margin:2px 0 4px}
   .w-s{font-size:.88rem;opacity:.92;min-height:1.3em}
   .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.18);margin:12px 0 12px;overflow:hidden}
@@ -95,6 +99,9 @@
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
   .pname{font-weight:600;font-size:1.05rem;word-break:break-word;line-height:1.25}
   .pname.me::after{content:"আপনি";margin-left:7px;font-size:.66rem;font-weight:600;color:var(--em);background:var(--goldbg);padding:1px 8px;border-radius:99px;vertical-align:middle}
+  .tail{font-size:.7rem;color:var(--mut);margin-left:7px}
+  .pill.locked{opacity:.5}
+  .pill.locked .c{font-size:.85rem;color:var(--mut)}
   .badge{display:inline-block;font-size:.7rem;padding:1px 9px;border-radius:99px;margin-top:3px;border:1px solid var(--line);color:var(--mut)}
   .badge.student{color:#2f6fe0;border-color:rgba(47,111,224,.3)}
   .badge.teacher{color:#8a3fd1;border-color:rgba(138,63,209,.3)}
@@ -135,15 +142,22 @@
   button.main:active{transform:scale(.98)}
   .hint{font-size:.8rem;color:var(--mut);margin-top:10px}
   footer{text-align:center;color:var(--mut);font-size:.75rem;padding:0 0 28px}
+  .pw{font-size:.8rem}
+  .pw b{color:var(--em);font-weight:600}
+  .sep{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 8px}
+  .sep i{display:block;width:34px;height:1px;background:var(--line)}
+  .sep span{color:var(--gold);font-size:.55rem}
+  .dev{letter-spacing:.5px}
+  .dev b{color:var(--gold);font-weight:600;letter-spacing:1px}
 
   /* ================= TOAST & MODAL ================= */
   #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%) translateY(90px);background:#10231c;color:#fff;
     padding:11px 20px;border-radius:99px;font-size:.92rem;opacity:0;transition:.28s;z-index:40;max-width:90%;text-align:center;border:1px solid rgba(230,201,122,.35);box-shadow:0 10px 30px rgba(0,0,0,.3)}
   #toast.show{transform:translateX(-50%) translateY(0);opacity:1}
   #toast.err{background:var(--danger);border-color:transparent}
-  .modal{position:fixed;inset:0;background:rgba(5,15,11,.55);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+  .modal{position:fixed;inset:0;background:rgba(5,15,11,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
   .modal[hidden]{display:none}
-  .sheet{background:var(--card);width:100%;max-width:460px;border-radius:26px 26px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom,0px) + 24px);animation:up .25s;border-top:3px solid var(--gold)}
+  .sheet{background:var(--card);width:100%;max-width:440px;max-height:100%;overflow:auto;border-radius:24px;padding:22px 20px;animation:up .25s;border-top:3px solid var(--gold)}
   @keyframes up{from{transform:translateY(50px);opacity:0}}
   .sheet h3{margin:0 0 4px;font-size:1.15rem}
   .sheet p{margin:0 0 14px;color:var(--mut)}
@@ -152,7 +166,8 @@
   .btns button{flex:1;padding:13px;border-radius:14px;border:0;font:inherit;font-size:1rem;font-weight:600;cursor:pointer}
   .btns .ghost{background:var(--bg);color:var(--text)}
   .btns .ok{background:linear-gradient(160deg,var(--emL),var(--em));color:#fff}
-  @media (min-width:600px){.modal{align-items:center}.sheet{border-radius:26px}}
+  .pinmask{-webkit-text-security:disc;text-security:disc}
+  .meta{display:block;font-size:.72rem;color:var(--mut);margin-top:3px}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -171,7 +186,7 @@
     </div>
 
     <div class="waqt" id="waqt">
-      <div class="w-l">এখন চলছে</div>
+      <div class="w-top"><div class="w-l">এখন চলছে</div><div class="mz">☪ হানাফি মাযহাব</div></div>
       <div class="w-n" id="wName">…</div>
       <div class="w-s" id="wSub">ওয়াক্তের সময় লোড হচ্ছে</div>
       <div class="bar"><i id="wBar"></i></div>
@@ -191,6 +206,7 @@
     <h2>নতুন নাম যোগ করুন</h2>
     <div class="row">
       <input type="text" id="newName" placeholder="আপনার নাম" maxlength="40" class="full">
+      <input type="tel" id="newPhone" placeholder="মোবাইল নম্বর (01XXXXXXXXX)" maxlength="16" inputmode="tel" class="full">
       <select id="newRole">
         <option value="">Role বেছে নিন</option>
         <option value="student">ছাত্র (Student)</option>
@@ -199,11 +215,19 @@
         <option value="staff child">স্টাফের সন্তান (Staff child)</option>
       </select>
       <input type="tel" id="newPin" placeholder="৪ সংখ্যার PIN" maxlength="4" inputmode="numeric">
+      <div class="row full" id="stuBox" style="display:none">
+        <select id="newDept"><option value="">Department</option></select>
+        <select id="newBatch"><option value="">Batch</option></select>
+      </div>
       <button class="main full" id="addBtn">যোগ করুন</button>
     </div>
-    <div class="hint">PIN মনে রাখবেন। এটা দিয়েই শুধু আপনি আপনার attendance দিতে পারবেন। নিজের আসল কোনো password দেবেন না।</div>
+    <div class="hint">নাম ও মোবাইল নম্বর দিয়ে আপনার পরিচয় আলাদা করা হয়। নম্বর অন্যদের দেখানো হয় না (শুধু শেষ ৩ সংখ্যা)। PIN মনে রাখবেন, এটা দিয়েই শুধু আপনি আপনার attendance দিতে পারবেন। নিজের আসল কোনো password দেবেন না।</div>
   </section>
-  <footer>ওয়াক্তের সময়: Aladhan API (Karachi method, Hanafi Asr)</footer>
+  <footer>
+    <div class="pw">Powered by <b>BUP Islamic Society</b></div>
+    <div class="sep"><i></i><span>◆</span><i></i></div>
+    <div class="dev">Developed by <b>AJ</b></div>
+  </footer>
 </main>
 
 <div id="toast"></div>
@@ -212,7 +236,7 @@
   <div class="sheet">
     <h3 id="mTitle"></h3>
     <p id="mText"></p>
-    <input type="password" id="mPin" inputmode="numeric" maxlength="4" placeholder="••••">
+    <input type="tel" id="mPin" class="pinmask" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
     <div class="btns"><button class="ghost" id="mCancel">বাতিল</button><button class="ok" id="mOk">নিশ্চিত করুন</button></div>
   </div>
 </div>
@@ -233,6 +257,16 @@ const WNAME = {fajr:'ফজরের ওয়াক্ত',zuhr:'যোহর�
 const ROLE_BN = {'student':'ছাত্র','teacher':'শিক্ষক','staff':'স্টাফ','staff child':'স্টাফের সন্তান'};
 const ROLE_CLS = {'student':'student','teacher':'teacher','staff':'staff','staff child':'child'};
 const GRADS = [['#0f5c47','#1b8266'],['#8a3fd1','#b06bef'],['#2f6fe0','#62a0ff'],['#c2570f','#f0883a'],['#c0316f','#ec6aa2'],['#0e7c86','#35b9c4']];
+// ===== BUP এর Department তালিকা (কিছু যোগ/বাদ দিতে চাইলে এখানে বদলান) =====
+const DEPTS = [
+  ['Faculty of Business Studies (FBS)', ['Business Administration (General)','Accounting & Information Systems (AIS)','Finance & Banking','Management Studies','Marketing']],
+  ['Faculty of Arts & Social Sciences (FASS)', ['Sociology','English','Economics','Development Studies','Public Administration','Disaster Management & Resilience']],
+  ['Faculty of Security & Strategic Studies (FSSS)', ['Law','International Relations (IR)','Mass Communication & Journalism','Peace, Conflict & Human Rights']],
+  ['Faculty of Science & Technology (FST)', ['Information & Communication Engineering (ICE)','Environmental Science (ES)','Computer Science & Engineering (CSE)']],
+  ['Faculty of Medical Studies (FMS)', ['Public Health & Informatics','Pharmacy']],
+  ['Faculty of Business & Social Science (BMA)', ['International Relations (BMA)','Business Administration (BMA)','Economics (BMA)']]
+];
+const FIRST_BATCH = 2017;   // সবচেয়ে পুরোনো batch
 const $ = id => document.getElementById(id);
 const toBn = s => String(s).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
 const bn = n => toBn(n);
@@ -240,6 +274,7 @@ const bn = n => toBn(n);
 let state = {names:[], done:{}, date:''};
 let busy = false;
 let timesMin = null;     // {fajr,sunrise,zuhr,asr,maghrib,isha} মিনিটে
+let lastKey = null;
 let curPrayer = null;    // এখন কোন ওয়াক্ত চলছে
 
 const store = {
@@ -256,13 +291,25 @@ function toast(t, err){
 }
 
 /* ---------- Modal (confirm + PIN) ---------- */
+function fitModal(){
+  const m = $('modal'), v = window.visualViewport;
+  if(!v || m.hidden) return;
+  m.style.inset = 'auto';
+  m.style.top = v.offsetTop+'px'; m.style.left = v.offsetLeft+'px';
+  m.style.width = v.width+'px'; m.style.height = v.height+'px';
+}
+if(window.visualViewport){
+  visualViewport.addEventListener('resize', fitModal);
+  visualViewport.addEventListener('scroll', fitModal);
+}
+
 function ask(title, text, needPin){
   return new Promise(res=>{
     const m=$('modal'), pin=$('mPin');
     $('mTitle').textContent=title; $('mText').textContent=text;
     pin.value=''; pin.style.display = needPin ? '' : 'none';
-    m.hidden=false; if(needPin) setTimeout(()=>pin.focus(),60);
-    const done = v => { m.hidden=true; $('mOk').onclick=$('mCancel').onclick=pin.onkeydown=null; res(v); };
+    m.hidden=false; fitModal(); if(needPin) setTimeout(()=>{ pin.focus(); fitModal(); },60);
+    const done = v => { m.hidden=true; m.style.cssText=''; $('mOk').onclick=$('mCancel').onclick=pin.onkeydown=null; res(v); };
     $('mCancel').onclick = () => done(null);
     $('mOk').onclick = () => {
       if(needPin && !/^\d{4}$/.test(pin.value)){ toast('PIN ৪ সংখ্যার হতে হবে', true); return; }
@@ -289,7 +336,7 @@ async function post(body){
     const r = await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
     const j = await r.json();
     if(!j.ok){ toast(j.error||'কিছু ভুল হয়েছে', true); return false; }
-    state = j; render(); return true;
+    state = j; render(); return j;
   }catch(e){ toast('নেটওয়ার্ক সমস্যা', true); return false; }
   finally{ busy = false; }
 }
@@ -372,7 +419,8 @@ function tick(force){
   }
   [...box.children].forEach(c => c.classList.toggle('now', c.dataset.p === w.p));
 
-  if(w.p !== curPrayer){ curPrayer = w.p; render(); }
+  const key = (w.p||'-')+'|'+PRAYERS.map(p=>now<timesMin[p]?1:0).join('');
+  if(key !== lastKey){ lastKey = key; curPrayer = w.p; render(); }
 }
 
 /* ---------- Render ---------- */
@@ -388,7 +436,7 @@ function renderDate(){
 function renderStats(){
   const box = $('stats'); box.innerHTML = '';
   PRAYERS.forEach(p=>{
-    const c = state.names.filter(n => (state.done[n.name]||[]).indexOf(p)!==-1).length;
+    const c = state.names.filter(n => (state.done[n.id]||[]).indexOf(p)!==-1).length;
     const d = document.createElement('div'); d.className = 'stat'+(p==='fajr'?' fajr':'')+(p===curPrayer?' now':'');
     d.innerHTML = '<div class="n"></div><div class="l"></div>';
     d.firstChild.textContent = bn(c); d.lastChild.textContent = LABEL[p];
@@ -400,7 +448,7 @@ function hashIdx(s){ let h=0; for(const ch of s) h=(h*31+ch.codePointAt(0))>>>0;
 
 function render(){
   renderDate(); renderStats();
-  const me = store.get('myName');
+  const me = store.get('myId');
   const q = $('q').value.trim().toLowerCase();
   const list = $('list'); list.innerHTML = '';
   const names = state.names.filter(n => n.name && n.name.toLowerCase().indexOf(q)!==-1);
@@ -410,28 +458,35 @@ function render(){
     return;
   }
   names.forEach((n,i)=>{
-    const done = state.done[n.name]||[];
+    const done = state.done[n.id]||[];
     const card = document.createElement('div'); card.className = 'person'; card.style.animationDelay = Math.min(i,8)*40+'ms';
 
     const top = document.createElement('div'); top.className='ptop';
     const av = document.createElement('div'); av.className='avatar'; av.textContent = (Array.from(n.name)[0] || '?').toUpperCase();
-    const g = GRADS[hashIdx(n.name)]; av.style.background = 'linear-gradient(145deg,'+g[0]+','+g[1]+')';
+    const g = GRADS[hashIdx(n.id)]; av.style.background = 'linear-gradient(145deg,'+g[0]+','+g[1]+')';
     const info = document.createElement('div');
-    const nm = document.createElement('div'); nm.className='pname'+(n.name===me?' me':''); nm.textContent = n.name;
+    const nm = document.createElement('div'); nm.className='pname'+(n.id===me?' me':''); nm.textContent = n.name;
     const bd = document.createElement('span'); bd.className='badge '+(ROLE_CLS[n.role]||''); bd.textContent = ROLE_BN[n.role]||n.role;
     info.appendChild(nm); info.appendChild(bd);
+    if(n.role==='student' && (n.dept || n.batch)){
+      const mt = document.createElement('span'); mt.className='meta';
+      mt.textContent = [n.dept, n.batch ? bn(n.batch)+' ব্যাচ' : ''].filter(Boolean).join(' • ');
+      info.appendChild(mt);
+    }
+    if(n.tail){ const tl = document.createElement('span'); tl.className='tail'; tl.textContent = 'ফোন ••'+bn(n.tail); info.appendChild(tl); }
     top.appendChild(av); top.appendChild(info); card.appendChild(top);
 
     const grid = document.createElement('div'); grid.className='prayers';
     PRAYERS.forEach(p=>{
       const on = done.indexOf(p)!==-1;
+      const locked = !on && isLocked(p);
       const b = document.createElement('button');
-      b.className = 'pill'+(p==='fajr'?' fajr':'')+(on?' on':'')+(p===curPrayer?' now':'');
+      b.className = 'pill'+(p==='fajr'?' fajr':'')+(on?' on':'')+(locked?' locked':'')+((p===curPrayer && !locked)?' now':'');
       b.setAttribute('aria-pressed', on);
       b.innerHTML = '<span class="c"></span><span class="t"></span>';
-      b.firstChild.textContent = on ? '✓' : '○';
+      b.firstChild.textContent = on ? '✓' : (locked ? '🔒' : '○');
       b.lastChild.textContent = LABEL[p];
-      b.onclick = () => toggle(n.name, p, on);
+      b.onclick = () => toggle(n, p, on);
       grid.appendChild(b);
     });
     card.appendChild(grid);
@@ -440,31 +495,60 @@ function render(){
 }
 
 /* ---------- Actions ---------- */
-async function toggle(name, prayer, isOn){
+function isLocked(p){ return !!timesMin && dhakaNow() < timesMin[p]; }
+function normPhone(v){
+  let p = String(v||'').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[\s\-()]/g,'');
+  if(p.indexOf('+880')===0) p = '0'+p.slice(4); else if(p.indexOf('880')===0) p = '0'+p.slice(3);
+  return p;
+}
+
+async function toggle(n, prayer, isOn){
   const want = !isOn;
-  const saved = store.get('pin:'+name);
+  if(want && isLocked(prayer)){
+    toast(WNAME[prayer]+' এখনো শুরু হয়নি ('+fmt(timesMin[prayer])+' এ শুরু)', true);
+    return;
+  }
+  const saved = store.get('pin:'+n.id);
   const title = LABEL[prayer]+(want ? ' — attendance দিবেন?' : ' — তুলে নিবেন?');
-  const text = name + (saved ? '' : ' এর PIN দিন');
+  const text = n.name + (saved ? '' : ' এর PIN দিন');
   const r = await ask(title, text, !saved);
   if(!r) return;
   const pin = saved || r.pin;
-  const ok = await post({action: want?'mark':'unmark', name, pin, prayer});
-  if(ok){ store.set('pin:'+name,pin); store.set('myName',name); render(); toast(want?'✓ attendance হয়েছে':'তুলে নেওয়া হয়েছে'); }
-  else { store.del('pin:'+name); }
+  const ok = await post({action: want?'mark':'unmark', id:n.id, pin, prayer});
+  if(ok){ store.set('pin:'+n.id,pin); store.set('myId',n.id); render(); toast(want?'✓ attendance হয়েছে':'তুলে নেওয়া হয়েছে'); }
+  else { store.del('pin:'+n.id); }
 }
 
 $('addBtn').onclick = async () => {
-  const name = $('newName').value.trim(), pin = $('newPin').value.trim(), role = $('newRole').value;
+  const name = $('newName').value.trim(), phone = normPhone($('newPhone').value), pin = $('newPin').value.trim(), role = $('newRole').value;
+  const dept = $('newDept').value, batch = $('newBatch').value;
   if(!name) return toast('নাম লিখুন', true);
+  if(!/^01[3-9]\d{8}$/.test(phone)) return toast('সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)', true);
   if(!role) return toast('Role বেছে নিন', true);
+  if(role==='student' && !dept) return toast('Department বেছে নিন', true);
+  if(role==='student' && !batch) return toast('Batch বেছে নিন', true);
   if(!/^\d{4}$/.test(pin)) return toast('PIN ৪ সংখ্যার হতে হবে', true);
-  const ok = await post({action:'addName',name,pin,role});
-  if(ok){
-    store.set('myName',name); store.set('pin:'+name,pin);
-    $('newName').value=''; $('newPin').value=''; $('newRole').value='';
+  const res = await post({action:'addName',name,phone,pin,role,dept,batch});
+  if(res){
+    if(res.newId){ store.set('myId',res.newId); store.set('pin:'+res.newId,pin); }
+    $('newName').value=''; $('newPhone').value=''; $('newPin').value=''; $('newRole').value=''; $('newDept').value=''; $('newBatch').value=''; $('stuBox').style.display='none';
     render(); toast('✓ নাম যোগ হয়েছে');
   }
 };
+(function initStudentFields(){
+  const d = $('newDept');
+  DEPTS.forEach(g=>{
+    const og = document.createElement('optgroup'); og.label = g[0];
+    g[1].forEach(x=>{ const o = document.createElement('option'); o.value = x; o.textContent = x; og.appendChild(o); });
+    d.appendChild(og);
+  });
+  const b = $('newBatch');
+  const y = new Date().getFullYear();
+  for(let i=y; i>=FIRST_BATCH; i--){
+    const o = document.createElement('option'); o.value = String(i); o.textContent = bn(i)+' ব্যাচ'; b.appendChild(o);
+  }
+  $('newRole').onchange = () => { $('stuBox').style.display = $('newRole').value==='student' ? '' : 'none'; };
+})();
 $('q').oninput = render;
 
 if(API_URL.indexOf('PASTE_')===0){
